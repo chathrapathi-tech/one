@@ -2,7 +2,6 @@ package in.javahome;
 
 import java.io.IOException;
 import java.security.SecureRandom;
-import java.security.spec.KeySpec;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -74,8 +73,12 @@ public class AuthServlet extends HttpServlet {
             ps.setString(2, email);
             ps.setString(3, hashPassword(password));
             ps.executeUpdate();
-            request.getSession(true).setAttribute("customerName", name);
-            request.getSession().setAttribute("customerEmail", email);
+            HttpSession previous = request.getSession(false);
+            if (previous != null) previous.invalidate();
+            HttpSession session = request.getSession(true);
+            session.setAttribute("customerName", name);
+            session.setAttribute("customerEmail", email);
+            session.setMaxInactiveInterval(30 * 60);
             response.sendRedirect(request.getContextPath() + "/index.jsp?welcome=1");
         } catch (SQLException ex) {
             if (ex.getErrorCode() == 1062) {
